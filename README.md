@@ -28,6 +28,12 @@ curl -fsSL -o /tmp/command-board.vsix https://github.com/ops-lane/vscode-command
 
 Run the same command again to update.
 
+Every release is built by GitHub Actions from its tag, with a signed build provenance. To check that a `.vsix` really comes from this repository:
+
+```bash
+gh attestation verify command-board.vsix --repo ops-lane/vscode-command-board
+```
+
 ## command-board.json
 
 ```jsonc
@@ -122,7 +128,11 @@ Press F5 in VS Code to try the extension in an Extension Development Host with t
    git push --follow-tags
    ```
 
-[`.github/workflows/release.yml`](.github/workflows/release.yml) then runs all CI checks, checks that the tag matches `package.json` and that CHANGELOG.md has a section for it, builds `command-board.vsix` and creates a GitHub release with that file and the changelog section as release notes. Only plain versions (`vX.Y.Z`) are released.
+[`.github/workflows/release.yml`](.github/workflows/release.yml) then runs all CI checks, checks that the tag matches `package.json` and that CHANGELOG.md has a section for it, builds `command-board.vsix` with a signed build provenance and creates a GitHub release with that file and the changelog section as release notes. Only plain versions (`vX.Y.Z`) are released.
+
+Releases are immutable: once published, a release and its `.vsix` can't be changed or replaced. Fix a mistake with a new version.
+
+The packaging and publishing tools (`@vscode/vsce`, `ovsx`) are exact versions in `package-lock.json`, so a release never downloads a tool on the fly. In CI, dependencies are installed with `npm ci --ignore-scripts`.
 
 **Publishing to the VS Code Marketplace and Open VSX** is built in but off:
 
