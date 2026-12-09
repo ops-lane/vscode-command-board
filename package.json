@@ -337,7 +337,7 @@
     "compile": "tsc -p .",
     "watch": "tsc -watch -p .",
     "test": "npm run compile && node --test test/*.test.js",
-    "package": "npm run compile && npx --yes @vscode/vsce@3 package --out command-board.vsix",
+    "package": "npm run compile && vsce package --out command-board.vsix",
     "test:vscode": "npm run compile && node test/integration/run.js"
   },
   "dependencies": {
@@ -347,6 +347,8 @@
     "@types/node": "^20.0.0",
     "@types/vscode": "~1.90.0",
     "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "ovsx": "1.4.0",
     "typescript": "^5.6.0"
   },
   "repository": {
