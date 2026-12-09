@@ -1,0 +1,12 @@
+{
+  // Buttons for Command Board. Commit this file so your team gets them too.
+  "groups": ["Build", "Docker", "Deploy"],
+  "buttons": [
+    { "label": "Build", "icon": "tools", "command": "npm run build", "group": "Build", "statusBar": true },
+    { "label": "Test", "icon": "beaker", "command": "npm test", "group": "Build", "statusBar": true },
+    { "label": "Lint fix", "icon": "wand", "command": "npm run lint -- --fix", "group": "Build" },
+    { "label": "Start stack", "icon": "server-process", "command": "docker compose up -d", "group": "Docker" },
+    { "label": "DB reset", "icon": "database", "command": "docker compose down -v && docker compose up -d", "group": "Docker", "confirm": true },
+    { "label": "Deploy staging", "icon": "cloud-upload", "command": "./scripts/deploy.sh staging", "group": "Deploy", "statusBar": true, "confirm": true, "newTerminal": true }
+  ]
+}

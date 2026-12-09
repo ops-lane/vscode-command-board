@@ -1,0 +1,360 @@
+{
+  "name": "command-board",
+  "displayName": "Command Board",
+  "description": "Run your scripts and commands with one click from a sidebar board and the status bar. Buttons are stored in your repo, so your whole team shares them.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "buttons",
+    "commands",
+    "scripts",
+    "status bar",
+    "sidebar",
+    "terminal",
+    "team",
+    "productivity"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Buttons from the repository only run after you trust the workspace. Your personal buttons always work. The workspace value of commandBoard.configFile is ignored until then.",
+      "restrictedConfigurations": [
+        "commandBoard.configFile"
+      ]
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "commandBoard",
+          "title": "Command Board",
+          "icon": "media/zap.svg"
+        }
+      ]
+    },
+    "views": {
+      "commandBoard": [
+        {
+          "id": "commandBoard.view",
+          "name": "Buttons"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "commandBoard.view",
+        "contents": "Your Command Board is empty. Add a button to run a script or command with one click.\n[Add Button](command:commandBoard.add)\nButtons for the repository are saved in .vscode/command-board.json, so your team gets them too.\n[Open command-board.json](command:commandBoard.openConfig)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "commandBoard.add",
+        "title": "Add Button or Group",
+        "category": "Command Board",
+        "icon": "$(add)"
+      },
+      {
+        "command": "commandBoard.runPick",
+        "title": "Run Button…",
+        "category": "Command Board",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "commandBoard.openConfig",
+        "title": "Open command-board.json",
+        "category": "Command Board",
+        "icon": "$(json)"
+      },
+      {
+        "command": "commandBoard.refresh",
+        "title": "Reload",
+        "category": "Command Board",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "commandBoard.run",
+        "title": "Run",
+        "category": "Command Board",
+        "icon": "$(play)"
+      },
+      {
+        "command": "commandBoard.addToGroup",
+        "title": "Add Button to Group",
+        "category": "Command Board",
+        "icon": "$(add)"
+      },
+      {
+        "command": "commandBoard.addToSource",
+        "title": "Add Button or Group",
+        "category": "Command Board",
+        "icon": "$(add)"
+      },
+      {
+        "command": "commandBoard.openSourceConfig",
+        "title": "Open File",
+        "category": "Command Board",
+        "icon": "$(json)"
+      },
+      {
+        "command": "commandBoard.edit",
+        "title": "Edit…",
+        "category": "Command Board",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "commandBoard.duplicate",
+        "title": "Duplicate",
+        "category": "Command Board"
+      },
+      {
+        "command": "commandBoard.delete",
+        "title": "Delete",
+        "category": "Command Board"
+      },
+      {
+        "command": "commandBoard.showInStatusBar",
+        "title": "Show in Status Bar",
+        "category": "Command Board"
+      },
+      {
+        "command": "commandBoard.hideFromStatusBar",
+        "title": "Hide from Status Bar",
+        "category": "Command Board"
+      },
+      {
+        "command": "commandBoard.renameGroup",
+        "title": "Rename Group…",
+        "category": "Command Board"
+      },
+      {
+        "command": "commandBoard.deleteGroup",
+        "title": "Delete Group",
+        "category": "Command Board"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "commandBoard.add",
+          "when": "view == commandBoard.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "commandBoard.openConfig",
+          "when": "view == commandBoard.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "commandBoard.refresh",
+          "when": "view == commandBoard.view",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "commandBoard.run",
+          "when": "view == commandBoard.view && viewItem =~ /^button/",
+          "group": "inline"
+        },
+        {
+          "command": "commandBoard.run",
+          "when": "view == commandBoard.view && viewItem =~ /^button/",
+          "group": "1_run@1"
+        },
+        {
+          "command": "commandBoard.edit",
+          "when": "view == commandBoard.view && viewItem =~ /^button/",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "commandBoard.duplicate",
+          "when": "view == commandBoard.view && viewItem =~ /^button/",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "commandBoard.showInStatusBar",
+          "when": "view == commandBoard.view && viewItem == button",
+          "group": "3_statusbar@1"
+        },
+        {
+          "command": "commandBoard.hideFromStatusBar",
+          "when": "view == commandBoard.view && viewItem == button:statusbar",
+          "group": "3_statusbar@1"
+        },
+        {
+          "command": "commandBoard.delete",
+          "when": "view == commandBoard.view && viewItem =~ /^button/",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "commandBoard.addToGroup",
+          "when": "view == commandBoard.view && viewItem == group",
+          "group": "inline"
+        },
+        {
+          "command": "commandBoard.addToGroup",
+          "when": "view == commandBoard.view && viewItem == group",
+          "group": "1_add@1"
+        },
+        {
+          "command": "commandBoard.renameGroup",
+          "when": "view == commandBoard.view && viewItem == group",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "commandBoard.deleteGroup",
+          "when": "view == commandBoard.view && viewItem == group",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "commandBoard.addToSource",
+          "when": "view == commandBoard.view && viewItem == source",
+          "group": "inline"
+        },
+        {
+          "command": "commandBoard.openSourceConfig",
+          "when": "view == commandBoard.view && viewItem == source",
+          "group": "inline"
+        },
+        {
+          "command": "commandBoard.addToSource",
+          "when": "view == commandBoard.view && viewItem == source",
+          "group": "1_add@1"
+        },
+        {
+          "command": "commandBoard.openSourceConfig",
+          "when": "view == commandBoard.view && viewItem == source",
+          "group": "1_add@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "commandBoard.run",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.addToGroup",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.addToSource",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.openSourceConfig",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.edit",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.duplicate",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.delete",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.showInStatusBar",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.hideFromStatusBar",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.renameGroup",
+          "when": "false"
+        },
+        {
+          "command": "commandBoard.deleteGroup",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Command Board",
+      "properties": {
+        "commandBoard.configFile": {
+          "type": "string",
+          "default": ".vscode/command-board.json",
+          "scope": "resource",
+          "markdownDescription": "Path of the board file, relative to the workspace folder. Must stay inside the folder: absolute paths and `..` are refused."
+        },
+        "commandBoard.showRunButtonInStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a ⚡ item in the status bar that opens a list of all buttons."
+        },
+        "commandBoard.confirmNewCommands": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Ask before running a button from the repository whose command is new or has changed since you last ran it, for example after a `git pull`. This can only be changed in your user settings."
+        },
+        "commandBoard.buttons": {
+          "type": "array",
+          "default": [],
+          "scope": "application",
+          "markdownDescription": "Your personal buttons. They show up in every workspace and aren't shared with your team. Same format as `buttons` in `.vscode/command-board.json`.",
+          "items": {
+            "type": "object"
+          }
+        },
+        "commandBoard.groups": {
+          "type": "array",
+          "default": [],
+          "scope": "application",
+          "description": "Your personal groups.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": ".vscode/command-board.json",
+        "url": "./schemas/command-board.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && node --test test/*.test.js",
+    "package": "npm run compile && npx --yes @vscode/vsce@3 package --out command-board.vsix",
+    "test:vscode": "npm run compile && node test/integration/run.js"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/test-electron": "^3.1.0",
+    "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ops-lane/vscode-command-board.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ops-lane/vscode-command-board/issues"
+  },
+  "homepage": "https://github.com/ops-lane/vscode-command-board#readme"
+}

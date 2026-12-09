@@ -1,0 +1,141 @@
+name: CI
+
+# Runs on every push to main, on every pull request (including Dependabot's
+# dependency updates) and from the release workflow before a release is made.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  unit:
+    name: Unit tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Type check, compile and run unit tests
+        run: npm test
+
+  vscode:
+    name: VS Code ${{ matrix.vscode }} (${{ matrix.os }})
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        vscode: [stable]
+        include:
+          # Oldest version in engines.vscode, so we notice when we use newer APIs.
+          - os: ubuntu-latest
+            vscode: '1.90.0'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Resolve VS Code version
+        id: version
+        shell: bash
+        run: |
+          version='${{ matrix.vscode }}'
+          if [ "$version" = stable ]; then
+            version=$(curl -fsSL https://update.code.visualstudio.com/api/releases/stable | jq -r '.[0]')
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # VS Code is downloaded once per version and kept in the cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .vscode-test
+          key: vscode-${{ runner.os }}-${{ steps.version.outputs.version }}
+      - name: Smoke test in VS Code
+        shell: bash
+        env:
+          VSCODE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a npm run test:vscode
+          else
+            npm run test:vscode
+          fi
+
+  package:
+    name: Package
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run package
+      - name: Check package contents
+        run: |
+          unzip -l command-board.vsix > contents.txt
+          cat contents.txt
+          for required in extension/out/extension.js extension/node_modules/jsonc-parser/package.json extension/schemas/command-board.schema.json; do
+            grep -q "$required" contents.txt || { echo "::error::$required is missing from the package"; exit 1; }
+          done
+          if grep -E "extension/(src|test|example|\.github|\.vscode-test)/" contents.txt; then
+            echo "::error::The package contains files that don't belong in it"; exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: command-board-vsix
+          path: command-board.vsix
+          retention-days: 14
+          if-no-files-found: error
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Runtime dependencies end up in the extension: any known vulnerability fails the build.
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=low
+      # Build and test tools don't ship; report only.
+      - name: Audit all dependencies (report only)
+        run: npm audit --audit-level=high || echo "::warning::npm audit found issues in development dependencies"

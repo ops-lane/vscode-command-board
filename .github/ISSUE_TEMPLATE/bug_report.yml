@@ -1,0 +1,51 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! For security problems, please [report them privately](https://github.com/ops-lane/vscode-command-board/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add a button with …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: board
+    attributes:
+      label: Relevant part of command-board.json
+      description: Leave out anything private, such as tokens or internal hostnames.
+      render: jsonc
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      description: View → Output → "Command Board". Check it for private data before pasting.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Command Board version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: vscode
+    attributes:
+      label: VS Code version and OS
+      placeholder: VS Code 1.95, macOS 15
+    validations:
+      required: true

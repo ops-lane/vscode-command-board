@@ -1,0 +1,7 @@
+# Reviewers for every change. Workflows and security-sensitive code are listed
+# separately so they keep an owner if the default line changes.
+*                     @Sander-Code
+/.github/             @Sander-Code
+/src/runner.ts        @Sander-Code
+/src/safety.ts        @Sander-Code
+/src/store.ts         @Sander-Code

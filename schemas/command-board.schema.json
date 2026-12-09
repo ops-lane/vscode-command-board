@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Command Board",
+  "description": "Buttons for Command Board. Other top-level properties are allowed and left untouched.",
+  "type": "object",
+  "properties": {
+    "groups": {
+      "description": "Groups in display order. Buttons refer to a group by name. Groups that only appear on buttons are shown too.",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "type": "string" },
+          { "type": "object", "properties": { "name": { "type": "string" } }, "required": ["name"] }
+        ]
+      }
+    },
+    "buttons": {
+      "description": "Buttons in display order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "command"],
+        "properties": {
+          "label": { "type": "string", "description": "Text on the button." },
+          "command": { "type": "string", "description": "Shell command or script to run in a terminal. Supports ${workspaceFolder}, ${file}, ${env:NAME} and other variables." },
+          "icon": { "type": "string", "description": "Codicon name, for example play, rocket or database. See https://code.visualstudio.com/api/references/icons-in-labels#icon-listing" },
+          "group": { "type": "string", "description": "Name of the group the button belongs to." },
+          "statusBar": { "type": "boolean", "description": "Also show the button in the status bar." },
+          "confirm": { "type": "boolean", "description": "Ask for confirmation before running." },
+          "newTerminal": { "type": "boolean", "description": "Run in a new terminal each time instead of the shared Command Board terminal." },
+          "cwd": { "type": "string", "description": "Working directory. Relative paths start from the workspace folder." },
+          "tooltip": { "type": "string", "description": "Extra text shown on hover." }
+        }
+      }
+    }
+  }
+}
